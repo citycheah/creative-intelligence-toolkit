@@ -1,5 +1,6 @@
 from abc import ABC, abstractmethod
 
+
 class BaseDownloader(ABC):
     @abstractmethod
     async def download(self, url: str, output_dir: str) -> str | list[str] | None:

@@ -1,7 +1,7 @@
 import os
-import pytest
+
 import pandas as pd
-from unittest.mock import patch, MagicMock
+import pytest
 
 from data_sinks.base import BaseSink
 from data_sinks.local import LocalCSVSink

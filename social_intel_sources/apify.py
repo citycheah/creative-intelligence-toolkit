@@ -1,8 +1,23 @@
 import logging
-from apify_client import ApifyClient
+import os
+
 from .base import BaseSource
 
+try:
+    from apify_client import ApifyClient
+except ImportError:
+    ApifyClient = None  # type: ignore[assignment]
+
 logger = logging.getLogger(__name__)
+
+
+def _require_experimental_scrapers_enabled() -> None:
+    if os.environ.get("ENABLE_EXPERIMENTAL_SCRAPERS", "false").strip().lower() != "true":
+        raise RuntimeError(
+            "Third-party Apify/Playwright scrapers are disabled by default. "
+            "Set ENABLE_EXPERIMENTAL_SCRAPERS=true and install the `[scrape]` extra to run."
+        )
+
 
 def _get_dataset_id(run_result: any) -> str | None:
     if not run_result:
@@ -13,10 +28,12 @@ def _get_dataset_id(run_result: any) -> str | None:
 
 
 class ApifyBaseSource(BaseSource):
-    """Base class for all Apify-powered sources."""
+    """Base class for all Apify-powered sources (gated behind `[scrape]` + `ENABLE_EXPERIMENTAL_SCRAPERS`)."""
     def __init__(self, token: str, brand_label: str | None = None):
         if not token:
             raise ValueError("Apify token is required")
+        if ApifyClient is None:
+            raise ImportError("apify-client is not installed. Install with `uv sync --extra scrape`.")
         self.client = ApifyClient(token)
         self.brand_label = brand_label
 
@@ -26,7 +43,7 @@ class ApifyFacebookSource(ApifyBaseSource):
     def __init__(self, token: str, start_urls: list[str] | list[dict] | dict[str, str], only_newer_than: str = "1 day", brand_label: str | None = None):
         super().__init__(token=token, brand_label=brand_label)
         self.only_newer_than = only_newer_than
-        
+
         if isinstance(start_urls, dict):
             self.start_urls = [{"url": url} for url in start_urls.values()]
         elif isinstance(start_urls, list):
@@ -98,7 +115,7 @@ class ApifyInstagramSource(ApifyBaseSource):
     def __init__(self, token: str, handles: dict[str, str] | list[str], only_newer_than: str = "1 day", brand_label: str | None = None):
         super().__init__(token=token, brand_label=brand_label)
         self.only_newer_than = only_newer_than
-        
+
         if isinstance(handles, list):
             self.handles = {f"Market_{i+1}": h for i, h in enumerate(handles)}
         else:
@@ -160,7 +177,7 @@ class ApifyTikTokSource(ApifyBaseSource):
     def __init__(self, token: str, profiles: dict[str, str] | list[str], oldest_post_date: str = "1 day", brand_label: str | None = None):
         super().__init__(token=token, brand_label=brand_label)
         self.oldest_post_date = oldest_post_date
-        
+
         if isinstance(profiles, list):
             self.profiles = {f"Market_{i+1}": p for i, p in enumerate(profiles)}
         else:
@@ -224,7 +241,7 @@ class ApifyYouTubeSource(ApifyBaseSource):
     def __init__(self, token: str, channels: dict[str, str] | list[str], oldest_post_date: str = "1 day", brand_label: str | None = None):
         super().__init__(token=token, brand_label=brand_label)
         self.oldest_post_date = oldest_post_date
-        
+
         if isinstance(channels, list):
             self.channels = {f"Market_{i+1}": c for i, c in enumerate(channels)}
         else:
@@ -265,7 +282,7 @@ class ApifyYouTubeSource(ApifyBaseSource):
                     extracted_media = {}
                     if item.get('thumbnailUrl'):
                         extracted_media["thumbnail"] = item.get('thumbnailUrl')
-                    
+
                     dp = {
                         "source": "YouTube",
                         "market": market,

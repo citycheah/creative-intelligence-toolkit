@@ -4,46 +4,52 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "creative-intelligence-toolkit"
-version = "0.1.0"
-description = "Modular multi-platform digital ad discovery, scraping, Gemini multimodal AI analysis, and alerting pipeline"
+version = "0.2.0"
+description = "Modular multi-platform digital ad discovery, EU DSA / Google Trends ingestion, Gemini multimodal AI analysis, and alerting pipeline"
 readme = "README.md"
-requires-python = ">=3.10"
+requires-python = ">=3.11,<3.13"
 license = {text = "Apache-2.0"}
 authors = [
     {name = "Cheah Chuen Thong"}
 ]
 keywords = [
-    "scraping",
     "ad-intelligence",
+    "meta-ad-library",
+    "google-trends",
     "gemini",
     "multimodal",
-    "playwright",
-    "yt-dlp",
-    "apify",
-    "social-media",
     "marketing-analytics"
 ]
 dependencies = [
-    "google-genai>=0.1.0",
-    "pandas>=2.0.0",
-    "pydantic>=2.0.0",
-    "playwright>=1.40.0",
-    "playwright-stealth>=0.1.6",
-    "httpx>=0.25.0",
-    "yt-dlp>=2023.11.16",
-    "python-dotenv>=1.0.0",
-    "apify-client>=1.6.0",
     "feedparser>=6.0.10",
+    "google-genai>=1.0.0",
+    "httpx>=0.25.0",
+    "intel-core>=0.1.0",
+    "pandas>=2.1.0",
+    "pydantic>=2.6.0,<3.0.0",
+    "python-dotenv>=1.0.0",
     "requests>=2.31.0",
 ]
 
 [project.optional-dependencies]
+scrape = [
+    "apify-client>=1.6.0",
+    "playwright>=1.40.0",
+    "playwright-stealth>=0.1.6",
+    "yt-dlp>=2023.11.16",
+]
+trends = [
+    "pytrends>=4.9.2",
+]
 dev = [
     "pytest>=8.0.0",
     "pytest-asyncio>=0.23.0",
     "pytest-cov>=5.0.0",
-    "ruff>=0.3.0",
+    "ruff>=0.4.0",
 ]
+
+[tool.uv.sources]
+intel-core = { git = "https://github.com/citycheah/intel-core.git", tag = "v0.1.0" }
 
 [tool.setuptools.packages.find]
 where = ["."]
@@ -63,4 +69,8 @@ asyncio_mode = "auto"
 
 [tool.ruff]
 line-length = 100
-target-version = "py310"
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "B", "UP"]
+ignore = ["E501"]

@@ -1,8 +1,10 @@
-from unittest.mock import patch, MagicMock
+from unittest.mock import MagicMock, patch
+
 import pytest
+
+from social_intel_sources.apify import ApifyBaseSource, _get_dataset_id
 from social_intel_sources.base import BaseSource
 from social_intel_sources.rss import GoogleAlertsSource
-from social_intel_sources.apify import ApifyBaseSource, _get_dataset_id
 
 
 def test_base_source_is_abstract():

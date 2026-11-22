@@ -4,12 +4,13 @@ import sys
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
-from social_asset_downloader import YtDlpDownloader, IgFbDownloader, TtShopDownloader
+from social_asset_downloader import IgFbDownloader, TtShopDownloader, YtDlpDownloader
+
 
 async def main():
     output_dir = "downloaded_assets"
     os.makedirs(output_dir, exist_ok=True)
-    
+
     # 1. YtDlpDownloader (General/YouTube/Facebook/TikTok)
     yt_downloader = YtDlpDownloader()
     yt_url = "https://www.youtube.com/watch?v=ZCJUkyzr3Ac"

@@ -1,4 +1,5 @@
 import pytest
+
 from social_asset_downloader.base import BaseDownloader
 from social_asset_downloader.yt_dlp import YtDlpDownloader
 

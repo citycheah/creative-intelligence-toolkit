@@ -1,9 +1,11 @@
-import os
 import hashlib
 import logging
-from playwright.async_api import async_playwright, BrowserContext
-from playwright_stealth import Stealth
+import os
+
 import httpx
+from playwright.async_api import BrowserContext, async_playwright
+from playwright_stealth import Stealth
+
 from .base import BaseDownloader
 
 logger = logging.getLogger(__name__)
@@ -23,10 +25,14 @@ class TtShopDownloader(BaseDownloader):
     async def download(self, url: str, output_dir: str) -> str | None:
         """
         Asynchronously downloads a TikTok video without watermarks using Snaptik.
-        
+
         Returns:
             str | None: The local file path of the downloaded video, or None if failed.
         """
+        if os.environ.get("ENABLE_EXPERIMENTAL_SCRAPERS", "false").strip().lower() != "true":
+            raise RuntimeError(
+                "Experimental Snaptik/Playwright scrapers are disabled (set ENABLE_EXPERIMENTAL_SCRAPERS=true to enable)."
+            )
         if not os.path.exists(output_dir):
             os.makedirs(output_dir, exist_ok=True)
 
@@ -46,7 +52,7 @@ class TtShopDownloader(BaseDownloader):
     async def _download_with_context(self, context: BrowserContext, url: str, output_dir: str) -> str | None:
         page = await context.new_page()
         await Stealth().apply_stealth_async(page)
-        
+
         url_hash = hashlib.md5(url.encode('utf-8')).hexdigest()[:12]
         filename = f"{url_hash}_snaptik.mp4"
         file_path = os.path.join(output_dir, filename)
@@ -68,10 +74,10 @@ class TtShopDownloader(BaseDownloader):
                 'a.button.download-file',
                 'a:has-text("Download (No Watermark)")'
             ]
-            
+
             combined_selector = ", ".join(selectors)
             await page.wait_for_selector(combined_selector, timeout=15000)
-            
+
             for sel in selectors:
                 el = await page.query_selector(sel)
                 if el:
@@ -80,7 +86,7 @@ class TtShopDownloader(BaseDownloader):
                         href = await el.get_attribute("href")
                         if href and not href.startswith("#") and not href.startswith("javascript:"):
                             return await self._download_file(href, dest_path)
-            
+
             async with page.expect_download(timeout=20000) as download_info:
                 for sel in selectors:
                     try:
@@ -88,11 +94,11 @@ class TtShopDownloader(BaseDownloader):
                         break
                     except Exception:
                         continue
-            
+
             download = await download_info.value
             await download.save_as(dest_path)
             return os.path.exists(dest_path)
-            
+
         except Exception as e:
             logger.error(f"Error downloading from Snaptik: {e}")
             return False

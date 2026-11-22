@@ -1,17 +1,17 @@
 # Creative Intelligence Toolkit
 
-[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](https://www.python.org/downloads/)
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
 [![Google Gemini](https://img.shields.io/badge/Google%20Gemini-Multimodal-8E75B2.svg)](https://ai.google.dev/)
 [![Playwright](https://img.shields.io/badge/Playwright-Automated%20Browser-2EAD33.svg)](https://playwright.dev/)
 [![yt-dlp](https://img.shields.io/badge/yt--dlp-Media%20Scraper-red.svg)](https://github.com/yt-dlp/yt-dlp)
 [![License: Apache-2.0](https://img.shields.io/badge/License-Apache%202.0-blue.svg)](LICENSE)
 
-An extensible, general-purpose Python pipeline designed to programmatically discover, download, analyze, and alert on digital advertising creatives using **Playwright**, **`yt-dlp`**, and Google's **Gemini models** (via Vertex AI or Google AI Studio).
+An extensible, general-purpose Python pipeline designed to programmatically discover, download, analyze, and alert on digital advertising creatives using **Playwright**, **`yt-dlp`**, **`intel-core`** canonical contracts, and Google's **Gemini models** (via Vertex AI or Google AI Studio).
 
 This repository is structured into modular, brand-agnostic packages:
 1. **`social_asset_downloader`**: High-performance scraping and downloading clients for YouTube, Facebook, Instagram, and TikTok.
 2. **`creative_ai_analyzer`**: Multi-threaded, structured AI analysis on visual and textual creatives using Gemini.
-3. **`social_intel_sources`**: Specialized wrappers for extracting Google Alerts RSS feeds and social media posts via Apify actors.
+3. **`social_intel_sources`**: Connectors for EU DSA Meta Ad Library, Google Trends weekly proxy outcomes, Google Alerts RSS feeds, and Apify social scrapers emitting `intel-core` contract records.
 4. **`data_sinks`**: Generic export & alerting sinks for local CSV generation and Microsoft Teams / Slack webhooks.
 
 ---
@@ -31,6 +31,8 @@ creative-intelligence-toolkit/
 │
 ├── social_intel_sources/             # Extraction Sources
 │   ├── base.py                       # BaseSource
+│   ├── meta_ad_library.py            # MetaAdLibrarySource (EU DSA reach & throttling)
+│   ├── google_trends.py              # GoogleTrendsOutcomeSource (proxy weekly outcomes)
 │   ├── rss.py                        # GoogleAlertsSource
 │   └── apify.py                      # Apify platform scrapers (FB, IG, TikTok, YouTube)
 │
@@ -59,7 +61,7 @@ creative-intelligence-toolkit/
 ## Quickstart & Installation
 
 ### 1. Prerequisites
-- Python 3.10+
+- Python 3.11+ (`>=3.11,<3.13`)
 - (Optional but recommended) [`uv`](https://docs.astral.sh/uv/) for blazing-fast package management
 
 ### 2. Install Dependencies
@@ -109,7 +111,9 @@ Processes DataFrame records using Gemini:
 - **Concurrency**: Leverages ThreadPools and deduplicates unique assets prior to analysis.
 
 ### 3. Social Intelligence Sources (`social_intel_sources`)
-Ingests data from feeds and actor APIs:
+Ingests data from ad archives, trends feeds, and actor APIs using `intel-core` contract validation:
+- **`MetaAdLibrarySource`**: Ingests EU DSA Meta Ad Library ads with `x-app-usage` rate-limit throttling, cursor checkpointing, and cumulative reach snapshot extraction.
+- **`GoogleTrendsOutcomeSource`**: Extracts weekly search-interest proxy outcomes mapped to `fct_business_outcomes_weekly` (`google_trends_proxy`).
 - **`GoogleAlertsSource`**: Ingests Google Alerts RSS feeds mapped to markets/labels.
 - **`ApifyInstagramSource` / `ApifyTikTokSource` / `ApifyFacebookSource` / `ApifyYouTubeSource`**: Parameterized Apify scrapers to query profiles, hashtags, or channels.
 

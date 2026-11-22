@@ -1,12 +1,14 @@
 import asyncio
-import re
-import json
-import os
-import logging
-import urllib.request
 import hashlib
-from playwright.async_api import async_playwright, BrowserContext
+import json
+import logging
+import os
+import re
+import urllib.request
+
+from playwright.async_api import BrowserContext, async_playwright
 from playwright_stealth import Stealth
+
 from .base import BaseDownloader
 
 logger = logging.getLogger(__name__)
@@ -26,10 +28,14 @@ class IgFbDownloader(BaseDownloader):
     async def download(self, url: str, output_dir: str) -> list[str] | None:
         """
         Asynchronously downloads all media from the given Instagram or Facebook URL.
-        
+
         Returns:
             list[str] | None: A list of local file paths of the downloaded assets, or None if failed.
         """
+        if os.environ.get("ENABLE_EXPERIMENTAL_SCRAPERS", "false").strip().lower() != "true":
+            raise RuntimeError(
+                "Experimental Playwright scrapers are disabled (set ENABLE_EXPERIMENTAL_SCRAPERS=true to enable)."
+            )
         if not os.path.exists(output_dir):
             os.makedirs(output_dir, exist_ok=True)
 
@@ -108,7 +114,7 @@ class IgFbDownloader(BaseDownloader):
 
     def _urllib_download(self, url: str, dest: str):
         req = urllib.request.Request(
-            url, 
+            url,
             headers={'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/120.0.0.0 Safari/537.36'}
         )
         with urllib.request.urlopen(req, timeout=15) as response, open(dest, 'wb') as out_file:

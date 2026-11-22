@@ -1,13 +1,16 @@
-import sys
 import os
+import sys
+
 import pandas as pd
-from pydantic import BaseModel
 from dotenv import load_dotenv
+from pydantic import BaseModel
 
 sys.path.append(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 
 from google import genai
+
 from creative_ai_analyzer import CreativeAnalyzer
+
 
 # 1. Define a custom response schema using Pydantic
 class VideoClassification(BaseModel):
@@ -28,10 +31,10 @@ def main():
     - HAS TEXT OVERLAY: True if there is text superimposed on the video/image.
     - DOMINANT COLOR: The single most dominant color.
     - CREATIVE CONCEPT: Describe the main theme or creative hook of the video/image in one sentence.
-    
+
     Provide your output in JSON format adhering strictly to the schema.
     """
-    
+
     # 3. Initialize the Gemini Client
     # Mode A: Google AI Studio (API Key)
     # This automatically picks up the GEMINI_API_KEY environment variable if set.
@@ -50,7 +53,7 @@ def main():
             project=project,
             location=location
         )
-    
+
     # 4. Initialize the analyzer
     analyzer = CreativeAnalyzer(
         client=client,
@@ -67,10 +70,10 @@ def main():
         "channel": ["youtube"]
     }
     df = pd.DataFrame(data)
-    
+
     print("Starting AI analysis on DataFrame...")
     result_df = analyzer.analyze_dataframe(df, path_col="asset_path")
-    
+
     print("\n--- Analysis Results ---")
     print(result_df.to_string())
 

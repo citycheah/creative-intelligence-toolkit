@@ -1,5 +1,7 @@
 import logging
+
 import feedparser
+
 from .base import BaseSource
 
 logger = logging.getLogger(__name__)
@@ -29,7 +31,7 @@ class GoogleAlertsSource(BaseSource):
                     content = getattr(entry, "content", None)
                     if content and isinstance(content, list) and len(content) > 0 and isinstance(content[0], dict):
                         text_val = content[0].get("value", "")
-                    
+
                     if not text_val:
                         text_val = getattr(entry, "summary", getattr(entry, "title", ""))
 

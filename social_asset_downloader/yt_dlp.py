@@ -1,14 +1,14 @@
-import os
 import asyncio
 import logging
-import yt_dlp
+import os
+
 from .base import BaseDownloader
 
 logger = logging.getLogger(__name__)
 
 class YtDlpDownloader(BaseDownloader):
     """
-    Downloads social media videos using the yt-dlp library.
+    Downloads social media videos using the yt-dlp library (requires `[scrape]` extra).
     """
     def __init__(self, format_opt: str = 'worst[vcodec!=none]/worst/best'):
         """
@@ -25,6 +25,8 @@ class YtDlpDownloader(BaseDownloader):
         return await asyncio.to_thread(self._download_sync, url, output_dir)
 
     def _download_sync(self, url: str, output_dir: str) -> str | None:
+        import yt_dlp  # lazy optional dependency from [scrape]
+
         if not os.path.exists(output_dir):
             os.makedirs(output_dir, exist_ok=True)
 
@@ -40,7 +42,7 @@ class YtDlpDownloader(BaseDownloader):
             with yt_dlp.YoutubeDL(ydl_opts) as ydl:
                 info_dict = ydl.extract_info(url, download=True)
                 downloaded_file_path = ydl.prepare_filename(info_dict)
-                
+
                 if downloaded_file_path and os.path.exists(downloaded_file_path):
                     # Exclude audio-only formats if they are not wanted
                     if downloaded_file_path.lower().endswith(('.mp3', '.m4a', '.wav', '.flac', '.ogg', '.aac')):

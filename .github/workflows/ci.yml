@@ -28,6 +28,10 @@ jobs:
         run: |
           uv sync --all-extras
 
+      - name: Run Ruff Lint
+        run: |
+          uv run ruff check social_asset_downloader creative_ai_analyzer social_intel_sources data_sinks tests
+
       - name: Run Pytest Suite
         run: |
           uv run pytest tests/

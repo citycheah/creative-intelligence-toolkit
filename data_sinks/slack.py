@@ -1,8 +1,10 @@
 import json
 import logging
-import requests
-import pandas as pd
 from datetime import datetime
+
+import pandas as pd
+import requests
+
 from .base import BaseSink
 
 logger = logging.getLogger(__name__)
@@ -28,16 +30,16 @@ class SlackAlertSink(BaseSink):
             thumb = "N/A"
             if isinstance(d.get("media"), dict):
                 thumb = d.get("media", {}).get("thumbnail", "N/A")
-            
+
             link = d.get('link', 'N/A')
             title_or_text = str(d.get('text', d.get('title', 'N/A')))[:1000]
             summary = d.get('summary', '')
-            
+
             item_str = f"*Market:* {d.get('market', 'Global')}  \n*ID:* {d.get('id', 'N/A')}  \n*Link:* {link}  \n*Thumbnail:* {thumb}  \n*Text:* {title_or_text}"
             if summary:
                 item_str += f"  \n*AI Summary:* {summary}"
             texts.append(item_str)
-            
+
         return "\n\n---\n\n".join(texts)
 
     def upload(self, df: pd.DataFrame) -> None:
@@ -47,7 +49,7 @@ class SlackAlertSink(BaseSink):
 
         target_df = df
         if self.filter_col and self.filter_col in df.columns:
-            target_df = df[df[self.filter_col] == True]
+            target_df = df[df[self.filter_col].astype(bool)]
 
         if target_df.empty:
             logger.info(f"SlackAlertSink: No matching rows found for filter column '{self.filter_col}'. Skipping alert.")
@@ -55,9 +57,9 @@ class SlackAlertSink(BaseSink):
 
         for source_name, group_df in target_df.groupby('source'):
             items_markdown = self._format_source(group_df, source_name)
-            
+
             header = f"*{self.report_title}: {source_name}*\n_Data retrieved on: {datetime.now().strftime('%Y-%m-%d')}_\n\n"
-            
+
             payload = {
                 "text": header + items_markdown
             }

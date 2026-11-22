@@ -1,5 +1,7 @@
 # Package exposing intelligence sources
 from .base import BaseSource
+from .google_trends import GoogleTrendsOutcomeSource
+from .meta_ad_library import MetaAdLibrarySource
 from .rss import GoogleAlertsSource
 
 try:
@@ -20,6 +22,8 @@ except ImportError:
 __all__ = [
     "BaseSource",
     "GoogleAlertsSource",
+    "GoogleTrendsOutcomeSource",
+    "MetaAdLibrarySource",
     "ApifyBaseSource",
     "ApifyFacebookSource",
     "ApifyInstagramSource",

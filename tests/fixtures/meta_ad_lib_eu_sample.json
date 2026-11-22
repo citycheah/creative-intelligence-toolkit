@@ -1,0 +1,38 @@
+{
+  "data": [
+    {
+      "id": "104829104910001",
+      "page_id": "229384710",
+      "page_name": "BMW Deutschland",
+      "ad_creative_bodies": [
+        "Der neue BMW i5 Touring. Jetzt ab 499 EUR monatlich leasen."
+      ],
+      "ad_creative_link_titles": ["BMW i5 Leasing DE"],
+      "ad_delivery_start_time": "2026-01-05",
+      "ad_delivery_stop_time": "2026-01-09",
+      "ad_snapshot_url": "https://www.facebook.com/ads/archive/render_ad/?id=104829104910001&fbclid=xyz123",
+      "publisher_platforms": ["instagram", "facebook"],
+      "eu_total_reach": 145000
+    },
+    {
+      "id": "104829104910002",
+      "page_id": "889310293",
+      "page_name": "Porsche Deutschland",
+      "ad_creative_bodies": [
+        "Porsche Taycan. Electric performance engineered in Weissach."
+      ],
+      "ad_creative_link_titles": ["Configure Porsche Taycan"],
+      "ad_delivery_start_time": "2026-01-05",
+      "ad_delivery_stop_time": "2026-01-24",
+      "ad_snapshot_url": "https://www.facebook.com/ads/archive/render_ad/?id=104829104910002&utm_source=fb",
+      "publisher_platforms": ["facebook"],
+      "eu_total_reach": 210000
+    }
+  ],
+  "paging": {
+    "cursors": {
+      "before": "MAZDZD",
+      "after": "QVFIUm9pV0V5ZA=="
+    }
+  }
+}
