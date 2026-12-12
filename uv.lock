@@ -232,7 +232,7 @@ trends = [
 
 [package.metadata]
 requires-dist = [
-    { name = "apify-client", marker = "extra == 'scrape'", specifier = ">=1.6.0" },
+    { name = "apify-client", marker = "extra == 'scrape'", specifier = ">=3.0.0" },
     { name = "feedparser", specifier = ">=6.0.10" },
     { name = "google-genai", specifier = ">=1.0.0" },
     { name = "httpx", specifier = ">=0.25.0" },

@@ -7,15 +7,21 @@ from .rss import GoogleAlertsSource
 try:
     from .apify import (
         ApifyBaseSource,
+        ApifyBudgetExceededError,
+        ApifyCreditGuard,
         ApifyFacebookSource,
         ApifyInstagramSource,
+        ApifyMetaAdLibrarySource,
         ApifyTikTokSource,
         ApifyYouTubeSource,
     )
 except ImportError:
     ApifyBaseSource = None
+    ApifyBudgetExceededError = None
+    ApifyCreditGuard = None
     ApifyFacebookSource = None
     ApifyInstagramSource = None
+    ApifyMetaAdLibrarySource = None
     ApifyTikTokSource = None
     ApifyYouTubeSource = None
 
@@ -25,8 +31,11 @@ __all__ = [
     "GoogleTrendsOutcomeSource",
     "MetaAdLibrarySource",
     "ApifyBaseSource",
+    "ApifyBudgetExceededError",
+    "ApifyCreditGuard",
     "ApifyFacebookSource",
     "ApifyInstagramSource",
+    "ApifyMetaAdLibrarySource",
     "ApifyTikTokSource",
     "ApifyYouTubeSource",
 ]
